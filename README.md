@@ -4,11 +4,23 @@
 
 A Go API for public product cards, append-only logistics history and asynchronous view analytics. All development services run through Docker Compose.
 
+## Repository layout
+
+| Folder | What it is |
+| --- | --- |
+| [`backend`](backend/) | The Go API, analytics worker, PostgreSQL migrations, ClickHouse setup, Compose file, Dockerfile, OpenAPI spec, blockchain contract and worker. **Run every `docker compose`, `go` and `scripts/` command from here.** |
+| [`frontend`](frontend/README.md) | The React app (source). `npm run build:site --prefix frontend` writes the static site into `site/`. |
+| [`site`](site/) | The built frontend, committed and served by Shadw and Vercel (see [Deploying the frontend](#deploying-the-frontend-shadw-and-vercel)). |
+| [`docs`](docs/en/README.md) | Documentation. |
+
+The repository root holds only what a static host needs (`index.html`, `vercel.json`, `fluid.json`, `.vercelignore`, `site/`), so Shadw deploys it as a static site rather than as a container stack.
+
 See [docs/en](docs/en/README.md) for detailed documentation, including [blockchain deployment and contract checks](docs/en/blockchain-config.md).
 
 ## Getting started
 
 ```sh
+cd backend
 cp .env.example .env
 # Change local passwords in .env as needed.
 docker compose up --build -d
@@ -109,6 +121,7 @@ ClickHouse enables CORS for direct Tabix connections. ClickHouse credentials are
 Create a custom-format dump in `backups/`, which is excluded from Git:
 
 ```sh
+cd backend
 scripts/backup-postgres.sh
 # Or specify an output path.
 scripts/backup-postgres.sh /secure-backups/trustit.dump
@@ -124,13 +137,14 @@ Schedule backups on the host and regularly check restoration. The scripts do not
 
 ## Swagger and OpenAPI
 
-Swagger UI runs as a Compose container at [http://localhost:8082](http://localhost:8082). The specification is [openapi.yaml](openapi.yaml).
+Swagger UI runs as a Compose container at [http://localhost:8082](http://localhost:8082). The specification is [openapi.yaml](backend/openapi.yaml).
 
 ## Blockchain
 
 Producers sign in through MetaMask, save products manually or import JSON, and select up to 1000 products under **Publish products** for one wallet transaction and one network fee. Saving a product does not open MetaMask. No service wallet or backend private key is used. Deploy wallet registry v2 and configure its address; the worker under the `blockchain` profile only observes confirmations. See [wallet setup](docs/en/blockchain-config.md).
 
 ```sh
+cd backend
 docker compose --profile blockchain up --build -d
 ```
 
@@ -144,8 +158,23 @@ See [protocol v1](docs/en/blockchain-protocol.md) and the [blockchain guide](doc
 - ClickHouse uses development credentials by default. Configure a password in `.env` before shared or production deployment. Tabix is accessible only through loopback.
 
 
+## Deploying the frontend (Shadw and Vercel)
+
+The repo is deploy-ready as a static site, in the same shape as the other Prometheus sites (for example LearnDart): a root [`fluid.json`](fluid.json) that tells Shadw to serve `site/` as static files, a [`.vercelignore`](.vercelignore) that keeps `backend/`, `frontend/` and `docs/` out of the deploy, a root [`vercel.json`](vercel.json) (`framework: null`, no install or build step, `outputDirectory: "site"`, `cleanUrls`, `fluid`), a second [`site/vercel.json`](site/vercel.json) with `outputDirectory: "."` for a project whose root directory is `site`, a root [`index.html`](index.html) that redirects to `site/`, and a favicon with a dark variant. The built app is committed in [`site/`](site/); the React source stays in [`frontend/`](frontend/). Live address: https://trust-it.shadw.app/.
+
+```sh
+npm ci --prefix frontend
+npm run build:site --prefix frontend   # writes site/ (index.html, 404.html, favicon.svg, vercel.json, assets/)
+```
+
+Rebuild and commit `site/` after any change under `frontend/`. `backend/compose.yaml` still builds the frontend image from `frontend/` with `npm run build` into `dist/`, unchanged.
+
+- **The API is not part of the static deploy.** The Go API, PostgreSQL, ClickHouse and the workers need a host that runs containers; Shadw serves only static files. On a static host the app opens and says the API is not reachable instead of failing with a parse error. To point a static build at a separate API, build with `VITE_API_BASE=https://api.example.com npm run build:site --prefix frontend`; that API must then allow the site's origin and credentials (CORS and a cross-site session cookie), which this repo does not configure.
+- **Routes inside the app** (`/i/<id>`, `/publications`, `/products`) work on a static host: Vercel rewrites them to `index.html` (see `vercel.json`), and Shadw, which has no rewrites, serves `site/404.html`, a copy of `index.html`, for any unknown path.
+- Assets are referenced relatively, so `site/index.html` also works from a subfolder. For the app's own deep routes, a one-line script in `index.html` resolves assets from the site root.
+
 ## React frontend
 
-The English React interface is in [`frontend`](frontend/README.md). Start it with `docker compose up -d --build api frontend` and open http://localhost:5173. Sign in through MetaMask. Set `PUBLIC_BASE_URL=http://localhost:5173` for QR codes to open product passports. See [wallet configuration](docs/en/blockchain-config.md) before publishing products.
+The English React interface is in [`frontend`](frontend/README.md). Start it with `cd backend && docker compose up -d --build api frontend` and open http://localhost:5173. Sign in through MetaMask. Set `PUBLIC_BASE_URL=http://localhost:5173` for QR codes to open product passports. See [wallet configuration](docs/en/blockchain-config.md) before publishing products.
 
 Product creation now requires a producer session; history writes require a merchant session. The server derives `producer_id` from the authenticated account. Public reads remain available without a session. Administrator metrics are available only to admins. Blockchain confirmations remain asynchronous and are shown separately from database persistence.

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "cleanUrls": true,
+  "fluid": true,
+  "rewrites": [
+    { "source": "/i/:id", "destination": "/index.html" },
+    { "source": "/publications", "destination": "/index.html" },
+    { "source": "/products", "destination": "/index.html" }
+  ]
+}

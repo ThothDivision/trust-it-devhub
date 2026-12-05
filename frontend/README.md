@@ -7,7 +7,7 @@ npm ci --prefix frontend
 npm run dev --prefix frontend
 ```
 
-Open http://localhost:5173. Vite proxies `/api` to http://localhost:8080. Override `API_PROXY_TARGET` when needed. Alternatively run `docker compose up -d --build api frontend`.
+Open http://localhost:5173. Vite proxies `/api` to http://localhost:8080. Override `API_PROXY_TARGET` when needed. Alternatively run `docker compose up -d --build api frontend` from the `backend` folder.
 
 New wallets choose producer or merchant. Returning wallets keep their role. Operators can configure `ADMIN_WALLETS` for admin assignment on first sign-in. Legacy email/password and Google login are retired; the authorized account reset is in migration 007. Public passports at `/i/:item_id` do not require authentication.
 
@@ -24,5 +24,6 @@ Product creation and history writes retain idempotency keys across uncertain HTT
 ```sh
 npm test --prefix frontend
 npm run build --prefix frontend
-GOCACHE=/tmp/trustit-go-cache go test ./...
+npm run build:site --prefix frontend   # static deploy: writes ../site (see the root README, Deploying the frontend)
+(cd backend && GOCACHE=/tmp/trustit-go-cache go test ./...)
 ```

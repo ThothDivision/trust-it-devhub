@@ -1,6 +1,6 @@
 # Database and recovery
 
-PostgreSQL migrations under `cmd/api/migrations` run at API startup and are tracked in `schema_migrations`. PostgreSQL and ClickHouse have separate persistent Docker volumes.
+PostgreSQL migrations under `backend/cmd/api/migrations` run at API startup and are tracked in `schema_migrations`. PostgreSQL and ClickHouse have separate persistent Docker volumes.
 
 - `items` selects the current producer version.
 - `item_versions` stores producer fields, canonical bytes and hashes. Triggers reject updates/deletes.

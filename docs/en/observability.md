@@ -7,6 +7,7 @@ Metrics include request counts by method, route template and response status; du
 The global queue includes future blockchain deliveries, so it can grow while chain processing is not implemented. Configure alerts accordingly. Investigate dead deliveries in PostgreSQL and worker logs; do not delete source events to hide delivery errors.
 
 ```sh
+cd backend
 docker compose ps
 docker compose logs --tail=100 api analytics-worker postgres clickhouse
 curl -i http://localhost:8080/healthz

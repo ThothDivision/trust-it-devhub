@@ -1,8 +1,9 @@
 # Getting started
 
-From the repository root, with Docker and Docker Compose installed:
+From the `backend` folder of the repository, with Docker and Docker Compose installed:
 
 ```sh
+cd backend
 cp .env.example .env
 # Set local passwords before the first initialization.
 docker compose up --build -d
