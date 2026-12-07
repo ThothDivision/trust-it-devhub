@@ -21,17 +21,19 @@ Do not put wallet private keys in backend settings. Producers need native tokens
 
 ## Deploy the wallet registry
 
-The old administrator/publisher registry is incompatible. Deploy the current `blockchain-deployer/src/TrustItRegistry.sol` as a **new contract** and set its address above. The API checks `REGISTRY_VERSION() == 2` before preparing a transaction and rejects an old registry. Existing proofs keep their original chain/contract addresses; they are never silently moved to a new registry.
+The old administrator/publisher registry is incompatible. Deploy the current `backend/blockchain-deployer/src/TrustItRegistry.sol` as a **new contract** and set its address above. The API checks `REGISTRY_VERSION() == 2` before preparing a transaction and rejects an old registry. Existing proofs keep their original chain/contract addresses; they are never silently moved to a new registry.
 
 Compile and test locally:
 
 ```sh
+cd backend
 docker compose -f blockchain-deployer/compose.yaml run --rm foundry test
 ```
 
 For deployment entirely through MetaMask, compile the contract in [Remix](https://remix.ethereum.org/) using Solidity 0.8.24, optimizer enabled with 200 runs. Select the injected MetaMask provider and the intended chain, then deploy `TrustItRegistry`. Confirm the deployment fee in MetaMask. Copy the resulting contract address into `.env`. This deployment transaction is separate from product publication; private keys stay in the wallet.
 
 ```sh
+cd backend
 docker compose --profile blockchain up -d --build api frontend blockchain-worker
 ```
 

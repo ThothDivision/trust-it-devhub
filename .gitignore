@@ -9,7 +9,7 @@
 backups/
 
 # Go build output
-/bin/
+/backend/bin/
 /dist/
 coverage/
 *.test
@@ -19,9 +19,9 @@ coverage/
 .DS_Store
 
 # Foundry artifacts
-blockchain-deployer/out/
-blockchain-deployer/cache/
-blockchain-deployer/broadcast/
+backend/blockchain-deployer/out/
+backend/blockchain-deployer/cache/
+backend/blockchain-deployer/broadcast/
 secrets/
 __pycache__/
 *.py[cod]

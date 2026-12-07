@@ -1,1 +1,27 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#142c26"/><title>Trust-it · Product provenance</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#142c26"/>
+<title>Trust-it · Product provenance</title>
+<meta name="description" content="Trust-it connects supply chains to verifiable product records: a public product passport, a logistics history and on-chain verification."/>
+<link rel="canonical" href="https://trust-it.shadw.app/"/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Trust-it"/>
+<meta property="og:title" content="Trust-it · Product provenance"/>
+<meta property="og:description" content="Every product. A story you can trust."/>
+<meta property="og:url" content="https://trust-it.shadw.app/"/>
+<script>
+// Assets are relative so the site works from any folder. The app's own pages (/i/<id>, /publications, /products)
+// live one or more levels deep, so for those the page resolves assets from the site root.
+if (/^\/(i|publications|products)(\/|$)/.test(location.pathname)) document.write('<base href="/">')
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="font:16px/1.5 system-ui,sans-serif;padding:24px;max-width:36em">Trust-it is an app and needs JavaScript. It also needs its API; see the <a href="https://github.com/SolutionsAsService/trust-it">repository</a>.</p></noscript>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

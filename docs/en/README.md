@@ -10,6 +10,6 @@ Trust-it provides public product cards, QR images, append-only logistics history
 - [Security](security.md): public writes and secret handling.
 - [Blockchain configuration and deployment](blockchain-config.md): build, deploy and inspect TrustItRegistry.
 
-The executable API contract is [OpenAPI](../../openapi.yaml). The detailed requirements are in [System design](system-design.md).
+The executable API contract is [OpenAPI](../../backend/openapi.yaml). The detailed requirements are in [System design](system-design.md).
 
 - [Blockchain protocol v1](blockchain-protocol.md) and [test vectors](merkle-vectors.json).

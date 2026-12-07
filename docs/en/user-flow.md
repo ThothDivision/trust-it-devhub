@@ -10,4 +10,4 @@ Public item, QR, and verification reads do not require a wallet or session. Writ
 
 The wallet endpoints are `POST /api/auth/wallet/challenge`, `POST /api/auth/wallet/login`, `GET /api/auth/me`, and `POST /api/auth/logout`. Publication preparation is `POST /api/v1/items/{item_id}/publication`; the returned transaction must be submitted through MetaMask. The API never requests a private key.
 
-See [network and contract configuration](blockchain-config.md) and [OpenAPI](../../openapi.yaml).
+See [network and contract configuration](blockchain-config.md) and [OpenAPI](../../backend/openapi.yaml).
