@@ -133,12 +133,26 @@ func main() {
 		log.Fatalf("connect to PostgreSQL: %v", err)
 	}
 	defer db.Close()
-	if err := db.Ping(ctx); err != nil {
-		log.Fatalf("ping PostgreSQL: %v", err)
-	}
-	if err := migrate(ctx, db); err != nil {
-		log.Fatalf("apply migrations: %v", err)
-	}
+	// Listen first, then connect: a database that is slow to provision must not stop the container from
+	// launching (the host marks a deploy failed when the port never opens). /healthz stays 503 until the
+	// database answers, and the migrations run as soon as it does.
+	go func() {
+		for attempt := 1; ; attempt++ {
+			err := db.Ping(ctx)
+			if err == nil {
+				if err = migrate(ctx, db); err == nil {
+					log.Printf("PostgreSQL ready, migrations applied (attempt %d)", attempt)
+					return
+				}
+			}
+			log.Printf("PostgreSQL not ready (attempt %d): %v", attempt, err)
+			wait := time.Duration(attempt) * 2 * time.Second
+			if wait > 30*time.Second {
+				wait = 30 * time.Second
+			}
+			time.Sleep(wait)
+		}
+	}()
 
 	serviceCtx, cancelService := context.WithCancel(ctx)
 	defer cancelService()
