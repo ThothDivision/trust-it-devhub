@@ -10,7 +10,7 @@ import (
 )
 
 func TestPublishedVectors(t *testing.T) {
-	b, e := os.ReadFile("../../docs/en/merkle-vectors.json")
+	b, e := os.ReadFile("../../../docs/en/merkle-vectors.json")
 	if e != nil {
 		t.Fatal(e)
 	}

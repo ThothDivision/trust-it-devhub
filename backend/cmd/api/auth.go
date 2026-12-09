@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"path/filepath"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -96,6 +97,12 @@ func (a *app) publicItem(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("itemID")
 		if !isUUID(id) {
 			writeError(w, r, 400, "invalid_item_id", "item_id must be a UUID")
+			return
+		}
+		if dir := staticDir(); dir != "" {
+			// The pages are served from this origin: show the app instead of redirecting to itself.
+			w.Header().Set("Cache-Control", "no-cache")
+			http.ServeFile(w, r, filepath.Join(dir, "index.html"))
 			return
 		}
 		http.Redirect(w, r, frontendURL()+"/i/"+id, http.StatusSeeOther)

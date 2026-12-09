@@ -145,7 +145,11 @@ func main() {
 	service := &app{db: db, publicBaseURL: strings.TrimRight(cfg.publicBaseURL, "/"), swaggerURL: cfg.swaggerURL, viewEvents: make(chan viewEvent, 8192), metrics: &apiMetrics{requests: make(map[requestMetricKey]uint64), latency: make(map[string][6]uint64), latencySum: make(map[string]float64)}}
 	service.startViewOutboxWriter(serviceCtx)
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", service.root)
+	if dir := staticDir(); dir != "" {
+		mux.HandleFunc("GET /{path...}", service.spaHandler(dir))
+	} else {
+		mux.HandleFunc("GET /{$}", service.root)
+	}
 	mux.HandleFunc("POST /api/auth/wallet/challenge", service.walletChallenge)
 	mux.HandleFunc("POST /api/auth/wallet/login", service.walletLogin)
 	mux.HandleFunc("POST /api/v1/publications", service.requireRole("producer", service.prepareBatchPublication))
@@ -172,7 +176,7 @@ func main() {
 }
 
 func loadConfig() (config, error) {
-	cfg := config{addr: env("HTTP_ADDR", ":8080"), databaseURL: os.Getenv("DATABASE_URL"), publicBaseURL: env("PUBLIC_BASE_URL", "http://localhost:8080"), swaggerURL: env("SWAGGER_URL", "http://localhost:8082"), maxConns: 20}
+	cfg := config{addr: listenAddr(), databaseURL: os.Getenv("DATABASE_URL"), publicBaseURL: env("PUBLIC_BASE_URL", "http://localhost:8080"), swaggerURL: env("SWAGGER_URL", "http://localhost:8082"), maxConns: 20}
 	if cfg.databaseURL == "" {
 		return cfg, errors.New("DATABASE_URL is required")
 	}
@@ -192,6 +196,17 @@ func loadConfig() (config, error) {
 		return cfg, errors.New("SWAGGER_URL must be an absolute URL")
 	}
 	return cfg, nil
+}
+
+// listenAddr is HTTP_ADDR, else ":$PORT" (hosts such as DevHub hand the port in PORT), else ":8080".
+func listenAddr() string {
+	if v := os.Getenv("HTTP_ADDR"); v != "" {
+		return v
+	}
+	if v := os.Getenv("PORT"); v != "" {
+		return ":" + v
+	}
+	return ":8080"
 }
 
 func env(key, fallback string) string {

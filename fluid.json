@@ -1,5 +1,4 @@
 {
   "project": "trust-it",
-  "static_dir": "site",
-  "routes": [{ "pattern": "/", "target": "static" }]
+  "container": { "port": 8080 }
 }

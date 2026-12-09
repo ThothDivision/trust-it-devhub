@@ -1,0 +1,9 @@
+.git
+backend/.env
+backend/bin
+backend/blockchain-deployer
+backend/blockchain-worker
+backend/clickhouse
+docs
+frontend
+node_modules

@@ -169,9 +169,19 @@ npm run build:site --prefix frontend   # writes site/ (index.html, 404.html, fav
 
 Rebuild and commit `site/` after any change under `frontend/`. `backend/compose.yaml` still builds the frontend image from `frontend/` with `npm run build` into `dist/`, unchanged.
 
-- **The API is not part of the static deploy.** The Go API, PostgreSQL, ClickHouse and the workers need a host that runs containers; Shadw serves only static files. On a static host the app opens and says the API is not reachable instead of failing with a parse error. To point a static build at a separate API, build with `VITE_API_BASE=https://api.example.com npm run build:site --prefix frontend`; that API must then allow the site's origin and credentials (CORS and a cross-site session cookie), which this repo does not configure.
+- **Without the root `Dockerfile` the deploy would be static only.** The Go API, PostgreSQL, ClickHouse and the workers need a host that runs containers (see the DevHub section above). On a static host the app opens and says the API is not reachable instead of failing with a parse error. To point a static build at a separate API, build with `VITE_API_BASE=https://api.example.com npm run build:site --prefix frontend`; that API must then allow the site's origin and credentials (CORS and a cross-site session cookie), which this repo does not configure.
 - **Routes inside the app** (`/i/<id>`, `/publications`, `/products`) work on a static host: Vercel rewrites them to `index.html` (see `vercel.json`), and Shadw, which has no rewrites, serves `site/404.html`, a copy of `index.html`, for any unknown path.
 - Assets are referenced relatively, so `site/index.html` also works from a subfolder. For the app's own deep routes, a one-line script in `index.html` resolves assets from the site root.
+
+## Deploying on DevHub (API, pages and database in one container)
+
+The root [`Dockerfile`](Dockerfile) builds the Go API from `backend/` and packs the built app from `site/` next to it. With `STATIC_DIR` set (the image sets it), the API serves the pages and `/api` from one origin, so no CORS, no proxy and no second service. [`fluid.json`](fluid.json) pins the container port (8080; the API also honours `PORT`).
+
+1. Create a PostgreSQL database for the project in DevHub (it injects `DATABASE_URL`). The API applies its migrations at start and `GET /healthz` returns 204 once the database answers.
+2. Set these environment variables on the project (the address is the project's live URL, with no trailing slash): `FRONTEND_URL`, `PUBLIC_BASE_URL`, and optionally `ADMIN_WALLETS`, `AUTHEO_RPC_URL`, `AUTHEO_CHAIN_ID` (21270) and `AUTHEO_CONTRACT_ADDRESS`. `FRONTEND_URL` must equal the browser's origin, because sign-in checks the `Origin` header against it.
+3. Deploy from `main`.
+
+ClickHouse and the analytics and blockchain workers are optional and are not part of this deploy: views are kept in the PostgreSQL outbox until a consumer runs. Rebuild and commit `site/` after any change under `frontend/`.
 
 ## React frontend
 
